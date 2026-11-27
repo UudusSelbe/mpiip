@@ -14,6 +14,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.environ.get("MPIIP_DB", os.path.join(ROOT, "data", "mpiip.duckdb"))
 STORE_PATH = os.environ.get("MPIIP_STORE", os.path.join(ROOT, "data", "cases.sqlite"))
 
+if not os.path.exists(DB_PATH):
+    raise SystemExit(
+        f"Missing analysis DB: {DB_PATH}\n"
+        "Download the release asset into data/mpiip.duckdb, e.g.\n"
+        "  gh release download v1.0 -R Uudusb/mpiip -p mpiip.duckdb -D data\n"
+        "Or rebuild from CSVs:  python pipeline/ingest.py && python pipeline/analyze.py\n"
+        "See README.md."
+    )
+
 _con = duckdb.connect(DB_PATH, read_only=True)
 _lock = threading.Lock()
 
