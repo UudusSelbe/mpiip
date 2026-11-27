@@ -1,0 +1,17 @@
+import duckdb
+c=duckdb.connect('data/mpiip.duckdb',read_only=True)
+def q(s,n=30):
+    print('>>',s.strip()[:120]); print(c.sql(s).df().head(n).to_string()[:4000]); print()
+q("select count(distinct reg) bidders, count(distinct lot_no) lots, count(distinct tender_code) tenders, sum(is_winner) wins, sum(1-in_bidder_list) win_not_listed from bids")
+q("select count(*) filter (where e.recordId is not null)*1.0/count(*) match_rate from (select distinct reg from bids) b left join entities e on e.recordId='mn-le-'||b.reg")
+q("select min(publish_date),max(publish_date) from lots join (select distinct lot_no from bids) using(lot_no)")
+q("select source_file, min(publish_date), max(publish_date), count(*) from lots group by 1 order by 1")
+q("select role, roleName, category, status, count(*) from relationships group by all order by 5 desc",40)
+q("select role,count(*),count(distinct interestedParty) from rel_core where status='Идэвхтэй' group by 1 order by 2 desc")
+q("select fullName,count(*) n from persons group by 1 order by 2 desc limit 15")
+q("select type,directOrIndirect,beneficialOwnershipOrControl,count(*),avg(try_cast(shareExact as double)) from interests group by all order by 4 desc")
+q("select registeredAddress, count(*) n from entities e join universe u on u.id=e.recordId group by 1 order by 2 desc limit 15")
+q("select * from branches limit 3")
+q("select status,count(*) from bans group by 1")
+q("select status, count(*) from entities group by 1 order by 2 desc limit 10")
+q("select contract_signed, status, count(*) from lots where source_file like '%2026%' group by all order by 3 desc limit 15")

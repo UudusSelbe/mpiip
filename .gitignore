@@ -1,0 +1,28 @@
+# Data & local secrets (do not publish)
+data/*.duckdb
+data/*.duckdb.wal
+data/credentials*.txt
+*credentials*.txt
+*.credentials.txt
+data/*.sqlite
+data/*.sqlite-*
+cases.sqlite
+*.sqlite
+*.sqlite-*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/
+*.log
